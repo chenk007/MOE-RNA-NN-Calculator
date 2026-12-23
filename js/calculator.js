@@ -113,14 +113,22 @@ function getSet(setName){return DB.sets[setName];}
 function findParam(setName, key){
   const set=getSet(setName); if(!set) return null;
   const entries=set.entries || {};
+
   // RNA/DNA entries use orientation-specific rXY/dZW keys; all 16 combinations are present.
-  // Generic keyVariants() tokenization does not accept the leading RNA "r" prefix.
   if(setName.startsWith("RNA_DNA_")){
     const rec=entries[key];
     return rec ? {param:key, set:setName, rec, approx:false} : null;
   }
+
+  // Unmodified RNA/RNA parameters are stored as r(AA/UU), r(GU/CA), etc.
+  // The calculator constructs the corresponding NN key as AA/UU, GU/CA, etc.,
+  // so test both the plain form and the r(...) database form.
   for(const k of keyVariants(key)){
     if(entries[k]) return {param:k, set:setName, rec:entries[k], approx:false};
+    if(setName.startsWith("unmodified_")){
+      const rk = `r(${k})`;
+      if(entries[rk]) return {param:rk, set:setName, rec:entries[rk], approx:false};
+    }
   }
   return null;
 }
