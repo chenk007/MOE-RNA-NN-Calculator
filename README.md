@@ -1,6 +1,6 @@
 # 2′-MOE Oligonucleotide Stability Calculator
 
-Parameter version: **17 September 2026**.
+Parameter version: 23 December 2026 (12 sets; MRDD added; 8 MOE-related sets updated).
 
 This static website predicts nearest-neighbor thermodynamic parameters for RNA/RNA, RNA/DNA, fully 2′-MOE-modified RNA/RNA (RRHD), partially 2′-MOE-modified RNA/RNA (ALT), and mixed gapmer duplexes under non-crowding and cell-like conditions.
 
@@ -37,3 +37,20 @@ Corrected the mixed-gapmer DNA/DNA nearest-neighbor lookup to use RNA/DNA keys p
 
 ## PS backbone parameter update — 28 October 2026
 The original working sequence-recognition and NN-set logic is retained. Only the PS-backbone corrections were updated to the latest per-linkage ΔH° and ΔS° values; ΔG°37 is derived at 310.15 K.
+
+
+### 2026-12 RNA/RNA lookup fix
+Unmodified RNA/RNA database keys stored as `r(XY/ZW)` are now matched to the calculator NN keys `XY/ZW`. This restores direct lookup of all standard RNA/RNA nearest-neighbor terms.
+
+
+## 23 December 2026 parameter update
+- Updated RRHD NN parameters under non-crowding and 40 wt% PEG200 conditions.
+- Added MRDD (fully 2′-MOE RNA/DNA) NN parameter sets under both conditions.
+- Updated ALT / MOE-RNA junction parameters under both conditions.
+- Updated MOE-DNA junction parameters under both conditions.
+- Existing unmodified RNA/RNA and RNA/DNA reference sets were preserved. PS corrections were updated to Table S28 (23 December 2026).
+
+For MRDD mode, one strand must be fully 2′-MOE RNA (Ae/Ce/Ge/Ue) and the other DNA (dA/dC/dG/dT). Auto-fill generates the appropriate complementary chemistry based on Strand A.
+
+## Table S28 PS update
+The reported means are stored in both parameter files. The existing calculator derives PS ΔG°37 from ΔH° and ΔS° at 310.15 K; small rounding differences from the reported means may occur. Existing PS type selection and linkage counting are unchanged.

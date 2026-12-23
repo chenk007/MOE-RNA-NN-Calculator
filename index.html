@@ -13,9 +13,9 @@
     <div class="hero-copy">
       <div class="eyebrow" data-i18n="eyebrow">Web-based nearest-neighbor prediction tool</div>
       <h1 data-i18n="title">2′-MOE Oligonucleotide Stability Calculator</h1>
-      <p class="intro" data-i18n-html="intro">Predict sequence-dependent Δ<i>H</i>°, Δ<i>S</i>° and Δ<i>G</i>°<sub>37</sub> values for RNA/RNA, RNA/DNA, RRHD-, ALT- and gapmer-type duplexes under non-crowding and cell-like conditions.</p>
+      <p class="intro" data-i18n-html="intro">Predict sequence-dependent Δ<i>H</i>°, Δ<i>S</i>° and Δ<i>G</i>°<sub>37</sub> values for RNA/RNA, RNA/DNA, RRHD-, MRDD-, ALT- and gapmer-type duplexes under non-crowding and cell-like conditions.</p>
       <div class="summary-lines">
-        <p><b data-i18n="duplexesLabel">Duplexes:</b> <span data-i18n="duplexesText">RNA/RNA · RNA/DNA · fully 2′-MOE-modified RNA/RNA (RRHD) · partially 2′-MOE-modified RNA/RNA (ALT) · gapmer</span></p>
+        <p><b data-i18n="duplexesLabel">Duplexes:</b> <span data-i18n="duplexesText">RNA/RNA · RNA/DNA · fully 2′-MOE-modified RNA/RNA (RRHD) · 2′-MOE-RNA/DNA (MRDD) · partially 2′-MOE-modified RNA/RNA (ALT) · gapmer</span></p>
         <p><b data-i18n="conditionsLabel">Conditions:</b> <span data-i18n="conditionsText">non-crowding · cell-like</span></p>
         <p><b data-i18n="outputsLabel">Outputs:</b> <span data-i18n-html="outputsText">Δ<i>H</i>° · Δ<i>S</i>° · Δ<i>G</i>°<sub>37</sub> · NN breakdown · CSV</span></p>
       </div>
@@ -57,7 +57,7 @@
         <label><span data-i18n="strandALabel">Strand A, 5′→3′ modified, DNA-containing, or gapmer strand</span>
           <textarea id="strandA" spellcheck="false">CeUeAeCeGeCeUeUe</textarea>
         </label>
-        <label><span data-i18n="strandBLabel">Strand B, 3′→5′ complementary RNA strand</span>
+        <label><span data-i18n="strandBLabel">Strand B, 3′→5′ complementary strand</span>
           <textarea id="strandB" spellcheck="false"></textarea>
         </label>
       </div>
@@ -69,7 +69,7 @@
 
       <div class="instruction-strip compact step2strip">
         <span class="mini-step">2</span>
-        <p><b data-i18n="modeSelectionBold">Mode Selection & Available Options.</b> <span data-i18n="modeSelectionHelp">Choose the duplex type and solution condition.</span><br><b data-i18n="duplexesLabel2">Duplexes:</b> <span data-i18n="duplexesText2">RNA/RNA; RNA/DNA; fully 2′-MOE-modified RNA/RNA (RRHD); partially 2′-MOE-modified RNA/RNA (ALT); gapmer.</span><br><b data-i18n="solutionsLabel">Solutions:</b> <span data-i18n="solutionsText">non-crowding; cell-like.</span></p>
+        <p><b data-i18n="modeSelectionBold">Mode Selection & Available Options.</b> <span data-i18n="modeSelectionHelp">Choose the duplex type and solution condition.</span><br><b data-i18n="duplexesLabel2">Duplexes:</b> <span data-i18n="duplexesText2">RNA/RNA; RNA/DNA; fully 2′-MOE-modified RNA/RNA (RRHD); 2′-MOE-RNA/DNA (MRDD); partially 2′-MOE-modified RNA/RNA (ALT); gapmer.</span><br><b data-i18n="solutionsLabel">Solutions:</b> <span data-i18n="solutionsText">non-crowding; cell-like.</span></p>
       </div>
 
       <div class="mode-row">
@@ -77,6 +77,8 @@
           <select id="mode">
             <option value="RRHD_PEG" selected data-i18n="modeRRHDPeg">RRHD-MOE/RNA, cell-like</option>
             <option value="RRHD_dilute" data-i18n="modeRRHDDilute">RRHD-MOE/RNA, non-crowding</option>
+            <option value="MRDD_PEG" data-i18n="modeMRDDPeg">MRDD-MOE/DNA, cell-like</option>
+            <option value="MRDD_dilute" data-i18n="modeMRDDDilute">MRDD-MOE/DNA, non-crowding</option>
             <option value="ALT_PEG" data-i18n="modeALTPeg">ALT-MOE/RNA, cell-like</option>
             <option value="ALT_dilute" data-i18n="modeALTDilute">ALT-MOE/RNA, non-crowding</option>
             <option value="unmodified_PEG" data-i18n="modeRNAPeg">RNA/RNA, cell-like</option>
@@ -96,7 +98,7 @@
       <p class="self-note" data-i18n="selfNote">The self-complementary correction is applied automatically only when Strand A is identical to its own reverse-complement sequence.</p>
 
 <div class="ps-options">
-  <label class="check"><input id="PS" type="checkbox" checked> <span data-i18n="psToggle">Include PS backbone correction (ΔG°37 only)</span></label>
+  <label class="check"><input id="PS" type="checkbox" checked> <span data-i18n="psToggle">Include PS backbone correction (ΔH°, ΔS°, ΔG°37)</span></label>
   <div class="ps-grid">
     <label><span data-i18n="psCount">PS linkages (blank = L − 1)</span><input id="PSCount" type="number" min="0" step="1" placeholder="L − 1"></label>
     <label><span data-i18n="psClass">PS correction type</span><select id="PSType">
@@ -105,7 +107,7 @@
       <option value="DNA">RNA–PS–DNA</option>
     </select></label>
   </div>
-  <p class="ps-hint" data-i18n="psHint">All L − 1 internucleotide linkages in Strand A are PS by default. Only ΔG°37 is adjusted.</p>
+  <p class="ps-hint" data-i18n="psHint">All L − 1 internucleotide linkages in Strand A are PS by default. ΔH° and ΔS° are corrected; ΔG°37 follows from ΔH° − TΔS°.</p>
 </div>
       <div class="execution-row">
         <div class="buttons">
@@ -149,6 +151,8 @@
           <select id="batchMode">
             <option value="RRHD_PEG" selected data-i18n="modeRRHDPeg">RRHD-MOE/RNA, cell-like</option>
             <option value="RRHD_dilute" data-i18n="modeRRHDDilute">RRHD-MOE/RNA, non-crowding</option>
+            <option value="MRDD_PEG" data-i18n="modeMRDDPeg">MRDD-MOE/DNA, cell-like</option>
+            <option value="MRDD_dilute" data-i18n="modeMRDDDilute">MRDD-MOE/DNA, non-crowding</option>
             <option value="ALT_PEG" data-i18n="modeALTPeg">ALT-MOE/RNA, cell-like</option>
             <option value="ALT_dilute" data-i18n="modeALTDilute">ALT-MOE/RNA, non-crowding</option>
             <option value="unmodified_PEG" data-i18n="modeRNAPeg">RNA/RNA, cell-like</option>
@@ -165,7 +169,7 @@
         </div>
       </div>
 <div class="ps-options">
-  <label class="check"><input id="batchPS" type="checkbox" checked> <span data-i18n="psToggle">Include PS backbone correction (ΔG°37 only)</span></label>
+  <label class="check"><input id="batchPS" type="checkbox" checked> <span data-i18n="psToggle">Include PS backbone correction (ΔH°, ΔS°, ΔG°37)</span></label>
   <div class="ps-grid">
     <label><span data-i18n="psCount">PS linkages (blank = L − 1)</span><input id="batchPSCount" type="number" min="0" step="1" placeholder="L − 1"></label>
     <label><span data-i18n="psClass">PS correction type</span><select id="batchPSType">
@@ -174,7 +178,7 @@
       <option value="DNA">RNA–PS–DNA</option>
     </select></label>
   </div>
-  <p class="ps-hint" data-i18n="psHint">All L − 1 internucleotide linkages in Strand A are PS by default. Only ΔG°37 is adjusted.</p>
+  <p class="ps-hint" data-i18n="psHint">All L − 1 internucleotide linkages in Strand A are PS by default. ΔH° and ΔS° are corrected; ΔG°37 follows from ΔH° − TΔS°.</p>
 </div>
       <label class="batch-input-label"><span data-i18n="sequences">Sequences</span>
         <textarea id="batchInput" class="batch-input" spellcheck="false">Seq1	CeUeAeCeGeCeUeUe
@@ -204,18 +208,18 @@ Seq3	GeAeUeCeGeAeUeCe</textarea>
   <section class="info-section">
     <h2 class="section-title" data-i18n="parameterDescription">Parameter set description</h2>
     <p data-i18n-html="notationDescription"><b>Sequence notation:</b> Ae, Ce, Ge and Ue represent 2′-MOE-A, 2′-MOE-C, 2′-MOE-G and 2′-MOE-U, respectively. DNA residues are written as dA, dC, dG and dT.</p>
-    <p data-i18n-html="rrhdAltDescription"><b>RRHD:</b> one strand is fully 2′-MOE modified and hybridized with RNA. <b>ALT:</b> one strand contains partial/intermittent 2′-MOE modifications and is hybridized with RNA. <b>The 2′-MOE-specific RRHD and ALT nearest-neighbor parameters used in this calculator were determined in the present work.</b></p>
+    <p data-i18n-html="rrhdAltDescription"><b>RRHD:</b> one strand is fully 2′-MOE modified and hybridized with RNA. <b>MRDD:</b> a fully 2′-MOE-modified RNA strand is hybridized with DNA. <b>ALT:</b> one strand contains partial/intermittent 2′-MOE modifications and is hybridized with RNA. <b>The 2′-MOE-specific RRHD, MRDD, ALT, and MOE/DNA-junction nearest-neighbor parameters used in this calculator were determined in the present work.</b></p>
     <p data-i18n-html="gapmerDescription"><b>Gapmer:</b> terminal wings are 2′-MOE modified and the central gap is DNA. Local regions are assigned to RRHD, RNA/DNA, ALT and MOE–DNA junction parameters.</p>
     <p data-i18n-html="conditionDescription"><b>Non-crowding condition:</b> 100 mM NaCl, 10 mM Na<sub>2</sub>HPO<sub>4</sub> (pH 7.0 at 37 °C), and 1 mM Na<sub>2</sub>EDTA. <b>Cell-like condition:</b> the same buffer containing 40 wt% PEG200.</p>
-    <p><span data-i18n="parameterVersion">Current parameter version:</span> <b>23 October 2026</b>.</p>
+    <p><span data-i18n="parameterVersion">Current parameter version:</span> <b>23 December 2026</b>.</p>
   </section>
 
   <section class="info-section">
-    <p><b>PS backbone correction:</b> Default number of modified linkages in Strand A is L − 1. The per-linkage ΔG°37 corrections are +0.23 (non-crowding) / +0.13 (cell-like) kcal mol−1 for RNA–PS–RNA and +0.18 / +0.08 kcal mol−1 for RNA–PS–DNA. ΔH° and ΔS° corrections are not available.</p>
+    <p><b>PS backbone correction:</b> Updated Table S28 (23 December 2026). Default number of modified linkages in Strand A is L − 1. Per-linkage ΔH° and ΔS° corrections are applied; ΔG°37 is derived at 310.15 K. The reported ΔG°37 corrections are +0.179 / +0.127 for RNA–PS–RNA and +0.183 / +0.089 kcal mol−1 for RNA–PS–DNA (non-crowding / cell-like).</p>
   </section>
   <section class="references-section">
     <h2 class="section-title" data-i18n="referencesTitle">References and parameter sources</h2>
-    <p data-i18n-html="presentWorkNote"><b>Modified 2′-MOE parameters:</b> the RRHD and ALT nearest-neighbor parameter sets used in this calculator are from the present work.</p>
+    <p data-i18n-html="presentWorkNote"><b>Modified 2′-MOE parameters:</b> the RRHD, MRDD, ALT (MOE/RNA junction), and MOE/DNA junction parameter sets used in this calculator are from the present work.</p>
     <ol class="reference-list">
       <li>Sugimoto, N.; Kierzek, R.; Turner, D. H. <i>Biochemistry</i> <b>1987</b>, <i>26</i>.</li>
       <li>Banerjee, D.; Tateishi-Karimata, H.; Ohyama, T.; Ghosh, S.; Endoh, T.; Takahashi, S.; Sugimoto, N. <i>Nucleic Acids Res.</i> <b>2020</b>, <i>48</i>, 12042.</li>
