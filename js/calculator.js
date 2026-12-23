@@ -7,6 +7,8 @@ const MOE = new Set(["H","J","K","L"]);
 const DNA = new Set(["dA","dC","dG","dT"]);
 const baseOf = {"H":"A","J":"C","K":"G","L":"U","dA":"A","dC":"C","dG":"G","dT":"T","A":"A","C":"C","G":"G","U":"U"};
 const compRNA = {"A":"U","C":"G","G":"C","U":"A","H":"U","J":"G","K":"C","L":"A","dA":"U","dC":"G","dG":"C","dT":"A"};
+const compDNA = {"H":"dT","J":"dG","K":"dC","L":"dA"};
+const compMOE = {"dA":"L","dC":"K","dG":"J","dT":"H"};
 const moeToRNA = {"H":"A","J":"C","K":"G","L":"U"};
 const dnaToRNA = {"dA":"A","dC":"C","dG":"G","dT":"U"};
 const dnaLetters = {"dA":"A","dC":"C","dG":"G","dT":"T"};
@@ -76,8 +78,17 @@ function displayKey(key){
 function autoFillB(){
   try{
     const a = tokenize($("strandA").value);
-    const b = a.map(t => compRNA[t]);
-    $("strandB").value = tokensToString(b);
+    const mode = $("mode") ? $("mode").value : "";
+    let b;
+    if(mode.startsWith("MRDD")){
+      if(a.every(isMOE)) b = a.map(t => compDNA[t]);
+      else if(a.every(isDNA)) b = a.map(t => compMOE[t]);
+      else throw new Error("MRDD auto-fill requires Strand A to be entirely 2′-MOE RNA or entirely DNA.");
+    }else{
+      b = a.map(t => compRNA[t]);
+    }
+    if(b.some(x=>!x)) throw new Error("Cannot auto-fill the complementary strand for the selected mode and sequence.");
+    $("strandB").value = displayTokens(b);
   }catch(e){setMessage(e.message,"bad");}
 }
 
@@ -255,8 +266,18 @@ function addCorrections(rows, strandA, strandB, mode){
   if(mode.startsWith("RNA_DNA")) baseSet = mode;
   const set=getSet(baseSet); if(!set) return;
 
-  // Any MOE-containing duplex uses the RRHD initiation of the same solution condition.
-  // The latest parameter workbook also makes ALT and RRHD initiation identical.
+  // MRDD (fully 2′-MOE RNA/DNA) has its own two initiation classes.
+  if(baseSet.startsWith("MRDD")){
+    const left=terminalPairType(strandA[0], strandB[0]);
+    const right=terminalPairType(strandA[strandA.length-1], strandB[strandB.length-1]);
+    const initName=(left==="GC" || right==="GC") ? "initiation with dGCE or dCGE" : "initiation with dAUE and dTAE";
+    const init=correctionRecord(baseSet,initName);
+    if(init) addCorrection(rows,"initiation",initName,baseSet,init,"MRDD initiation class");
+    return; // MRDD table contains no separate terminal correction terms.
+  }
+
+  // Any other MOE-containing RNA duplex uses the RRHD initiation of the same solution condition.
+  // ALT and RRHD use chemistry-matched initiation/terminal corrections.
   const hasMOE = strandA.some(isMOE) || strandB.some(isMOE);
   const initiationSet = hasMOE ? "RRHD_"+suffix : baseSet;
   let init = correctionRecord(initiationSet,"initiation");
@@ -299,7 +320,7 @@ function addCorrections(rows, strandA, strandB, mode){
 
 
 // A single averaged PS factor applies to all selected Strand A linkages.
-// Only ΔG°37 is corrected because no PS ΔH° or ΔS° were provided.
+// ΔH° and ΔS° are corrected per linkage; ΔG°37 is derived at 310.15 K.
 function applyPS(rows, A, condition, isBatch=false){
   const prefix=isBatch?"batch":"";
   if(!$(prefix+"PS").checked) return;
@@ -335,6 +356,12 @@ function calculate(options={}){
     const allowApprox=$("doApprox").checked;
     const rows=[];
     const condition = mode.includes("PEG") ? "PEG" : "dilute";
+
+    if(mode.startsWith("MRDD")){
+      const aMOE=A.every(isMOE), aDNA=A.every(isDNA), bMOE=B.every(isMOE), bDNA=B.every(isDNA);
+      if(!((aMOE && bDNA) || (aDNA && bMOE)))
+        throw new Error("MRDD mode requires one strand to be fully 2′-MOE RNA and the other strand to be DNA.");
+    }
 
     for(let i=0;i<A.length-1;i++){
       const top2=[A[i],A[i+1]];
