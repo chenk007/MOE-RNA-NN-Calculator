@@ -89,7 +89,7 @@ function autoFillB(){
     }
     if(b.some(x=>!x)) throw new Error("Cannot auto-fill the complementary strand for the selected mode and sequence.");
     $("strandB").value = displayTokens(b);
-  }catch(e){setMessage(e.message,"bad");}
+  }catch(e){lastRows=[]; $("detail").querySelector("tbody").innerHTML=""; for(const id of ["sumH","sumS","sumG"]) $(id).textContent="—"; setMessage(e.message,"bad");}
 }
 
 function setMessage(text, type=""){
@@ -347,6 +347,7 @@ function applyPS(rows, A, condition, isBatch=false){
 }
 
 function calculate(options={}){
+  lastRows=[];
   try{
     const A=tokenize($("strandA").value);
     let B=tokenize($("strandB").value);
@@ -388,7 +389,7 @@ function calculate(options={}){
     applyPS(rows,A,condition,!!options.batch);
     lastRows=rows;
     render(rows);
-  }catch(e){setMessage(e.message,"bad");}
+  }catch(e){lastRows=[]; $("detail").querySelector("tbody").innerHTML=""; for(const id of ["sumH","sumS","sumG"]) $(id).textContent="—"; setMessage(e.message,"bad");}
 }
 
 function render(rows){
@@ -406,15 +407,16 @@ function render(rows){
     tr.innerHTML = `<td>${idx+1}</td><td>${displayKey(r.pair)}</td><td>${displayKey(r.used)}</td><td>${r.source}</td><td>${r.rule}</td><td>${fmt(r.dH)}</td><td>${fmt(r.dS)}</td><td>${fmt(r.dG)}</td>`;
     tbody.appendChild(tr);
   });
-  $("sumH").textContent=fmt(sumH);
-  $("sumS").textContent=fmt(sumS);
-  $("sumG").textContent=fmt(sumG);
-  if(missing) setMessage(`Missing parameters: ${missing}. Approximate rows: ${approx}.`,"warn");
-  else if(rows.some(r=>r.ps)) setMessage(`Calculation completed. Approximate rows: ${approx}. PS backbone correction is included in ΔH°, ΔS°, and ΔG°37.`,"warn");
-  else setMessage(`Calculation completed. Approximate rows: ${approx}.`);
+  $("sumH").textContent=missing?"—":fmt(sumH);
+  $("sumS").textContent=missing?"—":fmt(sumS);
+  $("sumG").textContent=missing?"—":fmt(sumG);
+  const ps=rows.some(r=>r.ps)?" PS backbone correction included.":"";
+  if(missing) setMessage(`Missing parameters: ${missing}. Approximate rows: ${approx}. Missing NN: ${rows.filter(r=>r.missing).map(r=>displayKey(r.pair)).join(", ")}. Totals withheld.`,"bad");
+  else setMessage(`Calculation completed. Approximate rows: ${approx}.`+ps,approx?"warn":"");
 }
 
 function downloadCSV(){
+  if(lastRows.some(r=>r.missing)){setMessage("Incomplete calculation: CSV export blocked.","bad"); return;}
   if(!lastRows.length){setMessage("No result to download.","warn"); return;}
   const lines=[["No","NN pair/correction","Used parameter","Source set","Rule","dH","dS","dG37"].join(",")];
   lastRows.forEach((r,i)=>{
@@ -484,21 +486,22 @@ function runBatch(){
     const isBad=q('message').classList.contains('bad');
     const isWarn=q('message').classList.contains('warn');
     const approxCount=Array.isArray(lastRows)?lastRows.filter(r=>r.approx).length:0;
-    const rec={no:i+1,name:e.name,a:e.a,b:q('strandB').value,dH:isBad?'':q('sumH').textContent,dS:isBad?'':q('sumS').textContent,dG:isBad?'':q('sumG').textContent,approx:approxCount,status:isBad?q('message').textContent:(isWarn?'Warning':'OK')};
+    const missingCount=lastRows.filter(r=>r.missing).length;
+    const rec={missing:missingCount,details:q('message').textContent,no:i+1,name:e.name,a:e.a,b:q('strandB').value,dH:isBad?'':q('sumH').textContent,dS:isBad?'':q('sumS').textContent,dG:isBad?'':q('sumG').textContent,approx:approxCount,status:isBad?'Error':(isWarn?'Warning':'OK')};
     batchResultsCache.push(rec);
     const tr=document.createElement('tr'); if(isBad)tr.classList.add('badrow'); else if(isWarn||approxCount)tr.classList.add('approx');
-    tr.innerHTML=`<td>${rec.no}</td><td>${rec.name}</td><td>${rec.a}</td><td>${rec.b}</td><td>${rec.dH}</td><td>${rec.dS}</td><td>${rec.dG}</td><td>${rec.approx}</td><td>${rec.status}</td>`;
+    for(const v of [rec.no,rec.name,rec.a,rec.b,rec.dH,rec.dS,rec.dG,rec.approx,rec.missing,rec.status,rec.details]){const td=document.createElement('td');td.textContent=v;tr.appendChild(td);}
     tbody.appendChild(tr);
   });
   q('strandA').value=old.a;q('strandB').value=old.b;q('mode').value=old.mode;q('doCorr').checked=old.corr;q('doApprox').checked=old.approx;calculate();
-  const ok=batchResultsCache.filter(r=>r.status==='OK').length; const warn=batchResultsCache.length-ok;
-  setBatchMessage(`Batch completed: ${batchResultsCache.length} rows (${ok} OK, ${warn} with warnings/errors).`,warn?'warn':'');
+  const ok=batchResultsCache.filter(r=>r.status==='OK').length; const warn=batchResultsCache.filter(r=>r.status==='Warning').length; const errors=batchResultsCache.filter(r=>r.status==='Error').length;
+  setBatchMessage(`Batch completed: ${batchResultsCache.length} rows (${ok} OK, ${warn} warnings, ${errors} errors).`,(warn||errors)?'warn':'');
 }
 function downloadBatchCSV(){
   if(!batchResultsCache.length){setBatchMessage('No batch result to download.','warn');return;}
-  const header=['No','Name','Strand A 5to3','Strand B 3to5','dH kcal/mol','dS cal/mol/K','dG37 kcal/mol','Approx count','Status'];
+  const header=['No','Name','Strand A 5to3','Strand B 3to5','dH kcal/mol','dS cal/mol/K','dG37 kcal/mol','Approx count','Missing count','Status','Details'];
   const esc=x=>`"${String(x??'').replace(/"/g,'""')}"`;
-  const lines=[header.map(esc).join(',')].concat(batchResultsCache.map(r=>[r.no,r.name,r.a,r.b,r.dH,r.dS,r.dG,r.approx,r.status].map(esc).join(',')));
+  const lines=[header.map(esc).join(',')].concat(batchResultsCache.map(r=>[r.no,r.name,r.a,r.b,r.dH,r.dS,r.dG,r.approx,r.missing,r.status,r.details].map(esc).join(',')));
   const blob=new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='MOE_NN_batch_calculation.csv';a.click();URL.revokeObjectURL(a.href);
 }
 function showTab(which){
